@@ -1,0 +1,25 @@
+# Terraform-generated files can contain secrets and infrastructure state
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+/tfplan*
+/tfdestroy
+/tfdistroy
+/mindgniteplan
+*.tfvars
+!*.tfvars.example
+
+# Local Kubernetes credentials and secrets
+**/kubeconfig
+**/kubeconfig.*
+**/*kubeconfig*.yaml
+**/*kubeconfig*.yml
+**/*secret*.yaml
+**/*secret*.yml
+**/.env
+**/.env.*
+!.env.example
+
+# Unused scratch values file contains an old plaintext password
+/helm/my-values.yaml

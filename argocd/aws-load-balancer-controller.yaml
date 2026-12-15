@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: aws-load-balancer-controller
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://aws.github.io/eks-charts
+    chart: aws-load-balancer-controller
+    targetRevision: "3.7.1"
+    helm:
+      valuesObject:
+        clusterName: "mind-eks"
+        region: "ap-southeast-2"
+        vpcId: "vpc-08e7383e8f3eb6424"
+        serviceAccount:
+          create: true
+          name: aws-load-balancer-controller
+          annotations:
+            eks.amazonaws.com/role-arn: arn:aws:iam::429502077831:role/AWSLoadBalancerControllerRole
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: kube-system
