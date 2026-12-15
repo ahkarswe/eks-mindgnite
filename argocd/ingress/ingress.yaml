@@ -17,7 +17,7 @@ metadata:
 spec:
   ingressClassName: alb
   rules:
-    - host: argocd.mindgnite.com
+    - host: argocd.synergymyanmar.com
       http:
         paths:
           - path: /
