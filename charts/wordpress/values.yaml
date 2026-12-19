@@ -1,0 +1,40 @@
+wordpress:
+  image: wordpress:7.2.0-php8.3-apache
+  replicas: 1
+  storageClassName: gp3
+  storageSize: 10Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+mariadb:
+  image: mariadb:12.3.4
+  storageClassName: gp3
+  storageSize: 8Gi
+  database: wordpress
+  username: wordpress
+  secretName: wordpress-db-auth
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 1Gi
+
+ingress:
+  enabled: true
+  hostname: site.synergymyanmar.com
+  certificateArn: arn:aws:acm:ap-southeast-2:429502077831:certificate/2c0015d2-2d5f-48b3-9112-efc14923a05f
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/backend-protocol: HTTP
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80},{"HTTPS":443}]'
+    alb.ingress.kubernetes.io/ssl-redirect: "443"
+    alb.ingress.kubernetes.io/healthcheck-path: /wp-login.php
+    alb.ingress.kubernetes.io/success-codes: "200-399"
