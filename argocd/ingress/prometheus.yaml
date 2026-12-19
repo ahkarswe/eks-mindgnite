@@ -15,7 +15,7 @@ metadata:
 spec:
   ingressClassName: alb
   rules:
-    - host: prometheus.synergymyanmar.com
+    - host: monitoring.synergymyanmar.com
       http:
         paths:
           - path: /
