@@ -1,0 +1,80 @@
+image:
+  tag: "a7b27ed34338d48da93e9cd4022b8fbf66c9fd4d"
+  pullPolicy: IfNotPresent
+
+frontend: 
+  image: ahkarswe/student-directory-frontend:latest
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+backend:
+  image: ahkarswe/student-directory-backend:latest
+  replicas: 1
+  port: 5000
+  runtimeSecretName: student-directory-runtime
+  corsOrigin: http://localhost:8080
+  uploads:
+    persistence:
+      enabled: true
+      storageClassName: gp3
+      size: 5Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+mongodb:
+  enabled: true
+  image: mongo:8.0
+  port: 27017
+  database: student_directory
+  auth:
+    existingSecret: student-directory-runtime
+    rootUsernameKey: MONGO_ROOT_USERNAME
+    rootPasswordKey: MONGO_ROOT_PASSWORD
+  persistence:
+    enabled: true
+    storageClassName: gp3
+    size: 8Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 1Gi
+
+gateway:
+  image: nginx:stable-alpine
+  service:
+    type: ClusterIP
+    port: 80
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 128Mi
+
+ingress:
+  enabled: true
+  className: alb
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80},{"HTTPS":443}]'
+    alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:ap-southeast-2:429502077831:certificate/2c0015d2-2d5f-48b3-9112-efc14923a05f
+    alb.ingress.kubernetes.io/ssl-redirect: "443"
+    alb.ingress.kubernetes.io/ssl-policy: ELBSecurityPolicy-TLS13-1-2-2021-06
+    alb.ingress.kubernetes.io/healthcheck-path: /health
+  host: "ucms.synergymyanmar.com"
