@@ -1,0 +1,62 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: warpgate
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/ahkarswe/warpgate.git
+    targetRevision: main
+    path: helm/warpgate
+    helm:
+      releaseName: warpgate
+      values: |
+        replicaCount: 1
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        data:
+          pvc:
+            enabled: true
+            template:
+              accessModes:
+                - ReadWriteOnce
+              storageClassName: gp3
+              resources:
+                requests:
+                  storage: 5Gi
+        ingress:
+          enabled: true
+          className: alb
+          annotations:
+            alb.ingress.kubernetes.io/scheme: internet-facing
+            alb.ingress.kubernetes.io/target-type: ip
+            alb.ingress.kubernetes.io/backend-protocol: HTTPS
+            alb.ingress.kubernetes.io/healthcheck-protocol: HTTPS
+            alb.ingress.kubernetes.io/healthcheck-path: /
+            alb.ingress.kubernetes.io/success-codes: "200-399"
+            alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80},{"HTTPS":443}]'
+            alb.ingress.kubernetes.io/certificate-arn: arn:aws:acm:ap-southeast-2:429502077831:certificate/2c0015d2-2d5f-48b3-9112-efc14923a05f
+            alb.ingress.kubernetes.io/ssl-redirect: "443"
+            alb.ingress.kubernetes.io/ssl-policy: ELBSecurityPolicy-TLS13-1-2-2021-06
+          hosts:
+            - host: warpgate.synergymyanmar.com
+              paths:
+                - path: /
+                  pathType: Prefix
+          tls: []
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: warpgate
+  syncPolicy:
+    automated:
+      enabled: true
+      prune: false
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
