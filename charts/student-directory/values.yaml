@@ -24,6 +24,9 @@ backend:
       enabled: true
       storageClassName: gp3
       size: 5Gi
+  podSecurityContext:
+    fsGroup: 1000
+    fsGroupChangePolicy: OnRootMismatch
   resources:
     requests:
       cpu: 100m
