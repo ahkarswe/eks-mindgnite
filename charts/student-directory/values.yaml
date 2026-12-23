@@ -3,7 +3,7 @@ image:
   pullPolicy: IfNotPresent
 
 frontend: 
-  image: ahkarswe/student-directory-frontend:latest
+  image: ahkarswe/student-directory-frontend:stable
   replicas: 1
   resources:
     requests:
@@ -14,7 +14,7 @@ frontend:
       memory: 512Mi
 
 backend:
-  image: ahkarswe/student-directory-backend:latest
+  image: ahkarswe/student-directory-backend:stable
   replicas: 1
   port: 5000
   runtimeSecretName: student-directory-runtime
